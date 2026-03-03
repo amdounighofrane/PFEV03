@@ -1,0 +1,6 @@
+outs:
+- md5: bd311c0f33934b113ff99ece1c716d27.dir
+  size: 38749864
+  nfiles: 1681
+  hash: md5
+  path: iconcar-yasmine.v14i.yolov8
