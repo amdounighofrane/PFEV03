@@ -1,0 +1,60 @@
+name: Surveillance des Datasets PFEV03
+
+on:
+  # Déclenchement manuel (depuis l'interface GitHub)
+  workflow_dispatch:
+  
+  # Vérification automatique chaque jour à 8h
+  schedule:
+    - cron: '0 8 * * *'
+  
+  # Vérification à chaque push
+  push:
+    paths:
+      - 'data/raw/**'
+      - '**.dvc'
+
+jobs:
+  check-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v3
+
+      - name: Installation de Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Installation de DVC
+        run: pip install dvc
+
+      - name: Vérification de l'état des datasets
+        id: check
+        run: |
+          echo "🔍 Vérification des datasets en cours..."
+          echo "## Résultat de la vérification" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          dvc status --granular >> $GITHUB_STEP_SUMMARY 2>&1
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          
+          # Détection des changements
+          if dvc status --granular | grep -q "changed\|not in cache"; then
+            echo "⚠️ Des changements détectés!"
+            echo "changed=true" >> $GITHUB_OUTPUT
+          else
+            echo "✅ Tous les datasets sont à jour"
+            echo "changed=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Alerte si changements détectés
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          echo "## 🚨 ACTION REQUISE" >> $GITHUB_STEP_SUMMARY
+          echo "Des changements ont été détectés dans tes datasets !" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**À faire localement :**" >> $GITHUB_STEP_SUMMARY
+          echo "1. Exécute \`dvc status\` pour voir les détails" >> $GITHUB_STEP_SUMMARY
+          echo "2. Si les changements sont voulus : \`dvc add\`" >> $GITHUB_STEP_SUMMARY
+          echo "3. Puis \`git add .dvc && git commit\`" >> $GITHUB_STEP_SUMMARY
