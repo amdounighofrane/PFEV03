@@ -1,6 +1,11 @@
-venv/
-data/
+data/raw/*
+!data/raw/*.dvc
+
+data/processed/*
+!data/processed/*.dvc
+
 .dvc/cache/
+venv/
 mlruns/
 models/
 __pycache__/
