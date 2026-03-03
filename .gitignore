@@ -1,0 +1,9 @@
+venv/
+data/
+.dvc/cache/
+mlruns/
+models/
+__pycache__/
+*.pt
+*.onnx
+*.engine
